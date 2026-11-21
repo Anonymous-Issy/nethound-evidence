@@ -1,0 +1,6 @@
+# Release tooling only; not NetHound runtime dependencies.
+# Provision from an explicitly approved local wheelhouse.
+# These are chosen toolchain pins, not tools installed by this preparation step.
+build==1.2.2.post1
+setuptools==80.9.0
+wheel==0.45.1

@@ -1,0 +1,49 @@
+# Reset automatic source inclusion, then explicitly add product/release material.
+global-exclude *
+include pyproject.toml README.md LICENSE MANIFEST.in requirements-build.txt
+include docs/CLI_DESIGN.md docs/RELEASE.md
+include tools/check_release_artifacts.py
+include nethound_identity.py nethound_models.py nethound_observations.py
+recursive-include nethound_discovery *.py
+recursive-include nethound_dns_codec *.py
+recursive-include nethound_dns_transport *.py
+recursive-include nethound_enrichment *.py
+recursive-include nethound_name_adapters *.py
+recursive-include nethound_name_collection *.py
+recursive-include nethound_name_ingestion *.py
+recursive-include nethound_name_pipeline *.py
+recursive-include nethound_names *.py
+recursive-include nethound_persistence *.py
+
+# Development instructions/tools and tests are source-workspace material only.
+exclude AGENTS.md dev_bridge.py dev_bridge_prompt.txt
+prune dev_supervisor
+prune tests
+prune .bridge_control
+prune .codex
+prune .agents
+prune .aws
+prune .git
+prune .github
+prune .venv
+prune venv
+prune build
+prune dist
+prune .pytest_cache
+prune .mypy_cache
+prune .ruff_cache
+prune .tox
+prune .nox
+prune .cache
+prune .wheelhouse
+prune .release-build-venv
+prune .release-install-venv
+prune .release-editable-venv
+prune .release-staging
+prune staging
+prune tmp
+prune temp
+global-exclude __pycache__ *.py[cod] *.egg-info
+global-exclude *.db *.db-* *.sqlite *.sqlite-* *.sqlite3 *.sqlite3-* *.wal *.shm *-journal
+global-exclude *.pcap *.pcapng *.cap *.log .env .env.* *.pem *.key *.p12 *.pfx
+# tools/check_release_artifacts.py enforces the exact frozen source-file list.

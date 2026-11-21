@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nethound"
+version = "0.1.0"
+description = "Evidence-driven network discovery and asset attribution."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["idna==3.19"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: System :: Networking",
+]
+
+[project.optional-dependencies]
+# Matches the existing development environment; loaded lazily by the ARP backend.
+arp = ["scapy==2.7.0"]
+# Existing frozen Scapy tests import Scapy directly, so it is needed for that suite.
+test = ["pytest==9.1.1", "scapy==2.7.0"]
+
+# No console script is installed: the public CLI is design-only.
+[tool.setuptools]
+include-package-data = false
+py-modules = ["nethound_identity", "nethound_models", "nethound_observations"]
+packages = [
+    "nethound_discovery",
+    "nethound_dns_codec",
+    "nethound_dns_transport",
+    "nethound_enrichment",
+    "nethound_name_adapters",
+    "nethound_name_collection",
+    "nethound_name_ingestion",
+    "nethound_name_pipeline",
+    "nethound_names",
+    "nethound_persistence",
+]
+
+[tool.nethound.release]
+status = "local-preparation-only"
+license-decision = "owner-approved-mit"
+cli-status = "design-only"

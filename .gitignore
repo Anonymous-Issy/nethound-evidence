@@ -1,0 +1,63 @@
+# Python environments, builds, caches, and local staging.
+.venv/
+venv/
+.release-*/
+.release-staging*/
+staging/
+tmp/
+temp/
+.wheelhouse/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.pytest-tmp*/
+.pytest_tmp*/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.coverage*
+htmlcov/
+
+# Databases, journals, captures, logs, and credentials.
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.wal
+*.shm
+*-journal
+*.pcap
+*.pcapng
+*.cap
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Machine-local agent/control/editor state.
+.codex/
+.agents/
+.aws/
+.bridge_control/
+.idea/
+.vscode/
+
+# Private development automation; do not publish with the product repository.
+dev_bridge.py
+dev_bridge_prompt.txt
+dev_supervisor/
+tests/test_dev_bridge.py
+tests/dev_supervisor/
+
+# AGENTS.md is intentionally eligible for the public source repository.
+# Ignore rules do not remove existing files or replace artifact inspection.
