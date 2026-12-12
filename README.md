@@ -21,9 +21,9 @@ Asset attribution is conservative: the correlation engine produces reviewable
 proposals without merging assets or making final same-asset decisions.
 Conflicting or insufficient evidence can yield an inconclusive result.
 
-Local public-beta release preparation for **0.1.0 is complete**. The frozen
-implementation remains unchanged. The public interface is a **Python library
-API**; the **CLI is design only**. **License: [MIT](LICENSE).**
+**NetHound v0.1.0 is publicly available on GitHub.** The frozen v0.1.0 release
+remains unchanged. The public interface is a **Python library API**; the **CLI is
+design only**. **License: [MIT](LICENSE).**
 
 **Use NetHound only on systems and networks you own or have explicit permission
 to assess. Active discovery requires explicit authorization.**
@@ -67,8 +67,8 @@ physical interface ownership.
 
 ## Installation
 
-The following commands are **future operator actions**, not actions performed
-during release preparation. Dependency installation/downloads require approval.
+The following commands are **operator actions** and are not performed merely by
+viewing or cloning this repository. Dependency installation/downloads require approval.
 Use a reviewed local wheelhouse to avoid implicit Internet downloads.
 
 From a supported Python environment, create a separate environment:
@@ -94,7 +94,7 @@ extra; installing it does not authorize ARP traffic:
 ```
 
 Replace placeholders with reviewed local paths; do not run placeholder commands
-unchanged. See [release preparation](docs/RELEASE.md) for clean/source/editable
+unchanged. See the [v0.1.0 release record](docs/RELEASE.md) for clean/source/editable
 installs and separate wheel/source-distribution builds.
 
 ## Public usage
@@ -182,9 +182,10 @@ authorization was for that single exchange and does not authorize another run.
 
 Copyright (c) 2026 Ismaeil Mohamed
 
-The owner must confirm ownership/contributor rights and review third-party
-obligations before publication. Dependency licenses do not determine
-NetHound's license.
+The owner confirmed ownership/contributor rights for the published v0.1.0
+source set. Third-party dependencies retain their own licenses, and future
+redistribution changes should be reviewed for their applicable obligations.
+Dependency licenses do not determine NetHound's license.
 
-See [license and release gates](docs/RELEASE.md#license-decision) for
-artifact rules, the release-candidate test plan, and remaining approval gates.
+See the [v0.1.0 release record](docs/RELEASE.md#license-decision) for artifact
+rules, validation notes, and the publication record.
