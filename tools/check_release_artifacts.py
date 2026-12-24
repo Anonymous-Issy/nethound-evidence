@@ -8,9 +8,10 @@ from hashlib import sha256
 from pathlib import Path, PurePosixPath
 import stat
 import tarfile
+import tomllib
 import zipfile
 
-VERSION = "0.1.0"
+VERSION = "0.2.0rc1"
 MIT_LICENSE_SHA256 = "79b890105f816865e052ad9fef7294ef720aadbb3d10871299d2ccfc42fee709"
 PRODUCT_FILES = frozenset({
     "nethound_discovery/__init__.py",
@@ -29,6 +30,7 @@ PRODUCT_FILES = frozenset({
     "nethound_enrichment/oui_enricher.py",
     "nethound_enrichment/oui_models.py",
     "nethound_enrichment/oui_registry.py",
+    "nethound_cli.py",
     "nethound_identity.py",
     "nethound_models.py",
     "nethound_name_adapters/__init__.py",
@@ -58,14 +60,14 @@ RELEASE_FILES = frozenset({
     "pyproject.toml", "README.md", "LICENSE", "MANIFEST.in", "requirements-build.txt",
     "docs/CLI_DESIGN.md", "docs/RELEASE.md", "tools/check_release_artifacts.py",
 })
-DIST_INFO = "nethound-0.1.0.dist-info/"
+DIST_INFO = "nethound_evidence-0.2.0rc1.dist-info/"
 WHEEL_LICENSE = DIST_INFO + "licenses/LICENSE"
-EGG_INFO = "nethound.egg-info/"
+EGG_INFO = "nethound_evidence.egg-info/"
 WHEEL_METADATA = frozenset(DIST_INFO + name for name in (
-    "METADATA", "WHEEL", "RECORD", "top_level.txt",
+    "METADATA", "WHEEL", "RECORD", "top_level.txt", "entry_points.txt",
 ))
 SOURCE_METADATA = frozenset(EGG_INFO + name for name in (
-    "PKG-INFO", "SOURCES.txt", "dependency_links.txt", "requires.txt", "top_level.txt",
+    "PKG-INFO", "SOURCES.txt", "dependency_links.txt", "requires.txt", "top_level.txt", "entry_points.txt",
 ))
 MAX_MEMBERS = 256
 MAX_MEMBER_BYTES = 10 * 1024 * 1024
@@ -93,7 +95,7 @@ def _parents(paths):
 def _check_metadata(data):
     metadata = BytesParser().parsebytes(data)
     if (metadata.get("Name"), metadata.get("Version"), metadata.get("Requires-Python")) != (
-        "nethound", VERSION, ">=3.11",
+        "nethound-evidence", VERSION, ">=3.11",
     ):
         raise ValueError("distribution identity/Python requirement mismatch")
     requirements = {
@@ -131,7 +133,7 @@ def check_artifact(artifact, source_root):
     license_data = license_source.read_bytes()
     if sha256(license_data).hexdigest() != MIT_LICENSE_SHA256:
         raise ValueError("approved MIT license content mismatch")
-    if artifact.name == "nethound-0.1.0-py3-none-any.whl":
+    if artifact.name == "nethound_evidence-0.2.0rc1-py3-none-any.whl":
         kind = "wheel"
         allowed = PRODUCT_FILES | WHEEL_METADATA | {WHEEL_LICENSE}
         required = PRODUCT_FILES | {
@@ -140,12 +142,12 @@ def check_artifact(artifact, source_root):
         metadata_name = DIST_INFO + "METADATA"
         prefix = ""
         archive = zipfile.ZipFile(artifact)
-    elif artifact.name == "nethound-0.1.0.tar.gz":
+    elif artifact.name == "nethound_evidence-0.2.0rc1.tar.gz":
         kind = "sdist"
         allowed = PRODUCT_FILES | RELEASE_FILES | SOURCE_METADATA | {"PKG-INFO", "setup.cfg"}
         required = PRODUCT_FILES | RELEASE_FILES | {"PKG-INFO"}
         metadata_name = "PKG-INFO"
-        prefix = "nethound-0.1.0/"
+        prefix = "nethound_evidence-0.2.0rc1/"
         archive = tarfile.open(artifact, "r:gz")
     else:
         raise ValueError("unexpected artifact name/version/type")
@@ -205,6 +207,15 @@ def check_artifact(artifact, source_root):
     if missing:
         raise ValueError("missing required artifact files: " + repr(sorted(missing)))
     _check_metadata(payloads[metadata_name])
+    entry = (DIST_INFO if kind == "wheel" else EGG_INFO) + "entry_points.txt"
+    if (kind == "wheel" or entry in payloads) and payloads.get(entry, b"").splitlines() != [
+        b"[console_scripts]", b"nethound-evidence = nethound_cli:main"
+    ]:
+        raise ValueError("missing or unexpected console script")
+    if kind == "sdist":
+        project = tomllib.loads(payloads["pyproject.toml"].decode())["project"]
+        if project.get("scripts") != {"nethound-evidence": "nethound_cli:main"}:
+            raise ValueError("unexpected project scripts")
     if kind == "sdist" and EGG_INFO + "PKG-INFO" in payloads:
         _check_metadata(payloads[EGG_INFO + "PKG-INFO"])
     license_name = WHEEL_LICENSE if kind == "wheel" else "LICENSE"
