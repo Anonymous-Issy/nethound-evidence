@@ -1,0 +1,83 @@
+name: Check and publish Python candidate
+on:
+  workflow_dispatch:
+    inputs:
+      production:
+        description: Publish to PyPI after TestPyPI verification
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install -r requirements-build.txt ".[test]"
+          python -m pytest -q
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          python -m build --no-isolation
+          python tools/check_release_artifacts.py --source-root . dist/*
+          sha256sum dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: dist/
+          if-no-files-found: error
+  stage:
+    needs: check
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          skip-existing: true
+  verify:
+    needs: stage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist/
+      - run: |
+          python -m pip install idna==3.19
+          for attempt in 1 2 3 4 5; do
+            python -m pip download --index-url https://test.pypi.org/simple/ --only-binary=:all: --no-deps -d fetched nethound-evidence==0.2.0rc1 && break
+            sleep 15
+          done
+          cmp dist/*.whl fetched/*.whl
+          python -m pip install --no-index fetched/*.whl
+          python -m pip check
+          nethound-evidence --version
+          nethound-evidence demo
+  publish:
+    if: inputs.production
+    needs: verify
+    environment: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

@@ -1,4 +1,4 @@
-# NetHound 0.1.0
+# NetHound
 
 **NetHound — Know what's on your network, and know why.**
 
@@ -21,9 +21,26 @@ Asset attribution is conservative: the correlation engine produces reviewable
 proposals without merging assets or making final same-asset decisions.
 Conflicting or insufficient evidence can yield an inconclusive result.
 
-**NetHound v0.1.0 is publicly available on GitHub.** The frozen v0.1.0 release
-remains unchanged. The public interface is a **Python library API**; the **CLI is
-design only**. **License: [MIT](LICENSE).**
+**0.2.0rc1** adds an offline CLI. The [v0.1.0 release](https://github.com/Anonymous-Issy/nethound-evidence/releases/tag/v0.1.0)
+remains library-only.
+
+## Try the offline demo
+
+From this candidate checkout, use a fresh virtual environment with Python 3.11+.
+The distribution and command are both named `nethound-evidence`.
+The PyPI name `nethound` belongs to another project.
+
+```sh
+python -m pip install .
+nethound-evidence --version
+nethound-evidence demo
+nethound-evidence compare ip 192.0.2.10 192.0.2.10 --json
+```
+
+Two inventory records share an IP. The result is **inconclusive** because
+another device may have reused the address. Check the DHCP lease history
+before linking records. The CLI uses supplied values only and makes no
+network requests. See the [MAC example and assumptions](https://github.com/Anonymous-Issy/nethound-evidence/blob/main/docs/CLI_DESIGN.md).
 
 **Use NetHound only on systems and networks you own or have explicit permission
 to assess. Active discovery requires explicit authorization.**
@@ -54,7 +71,7 @@ physical interface ownership.
 
 - Python **3.11 or newer** is the source/runtime minimum: the code uses
   `enum.StrEnum`, along with modern annotations and dataclasses.
-- Recorded validation used Windows and CPython **3.13.15**. The minimum version
+- Historical v0.1.0 validation used Windows and CPython **3.13.15**. The minimum version
   is not a claim that every Python version or operating system has been tested.
 - Required runtime dependency: **`idna==3.19`**. Importing name functionality
   rejects other IDNA versions to preserve the frozen normalization policy.
@@ -65,44 +82,7 @@ physical interface ownership.
 - The `test` extra supplies `pytest==9.1.1` and `scapy==2.7.0` for the existing
   frozen test suite. These are not required for a basic library install.
 
-## Installation
-
-The following commands are **operator actions** and are not performed merely by
-viewing or cloning this repository. Dependency installation/downloads require approval.
-Use a reviewed local wheelhouse to avoid implicit Internet downloads.
-
-From a supported Python environment, create a separate environment:
-
-```powershell
-python -m venv .release-install-venv
-& '.\.release-install-venv\Scripts\python.exe' -m pip install --no-index --find-links '<APPROVED_WHEELHOUSE>' --only-binary=:all: '.\dist\nethound-0.1.0-py3-none-any.whl'
-```
-
-After installation, these commands read version metadata and import modules
-without initiating a NetHound exchange or creating a database:
-
-```powershell
-& '.\.release-install-venv\Scripts\python.exe' -I -B -c "from importlib.metadata import version; print(version('nethound'))"
-& '.\.release-install-venv\Scripts\python.exe' -I -B -c "import nethound_dns_codec, nethound_dns_transport; print('imports OK')"
-```
-
-For an explicitly approved optional ARP installation, select the local wheel's
-extra; installing it does not authorize ARP traffic:
-
-```powershell
-& '.\.release-install-venv\Scripts\python.exe' -m pip install --no-index --find-links '<APPROVED_WHEELHOUSE>' --only-binary=:all: '.\dist\nethound-0.1.0-py3-none-any.whl[arp]'
-```
-
-Replace placeholders with reviewed local paths; do not run placeholder commands
-unchanged. See the [v0.1.0 release record](docs/RELEASE.md) for clean/source/editable
-installs and separate wheel/source-distribution builds.
-
-## Public usage
-
-Version 0.1.0 currently exposes a **Python library API**. It installs no
-`nethound` console command. The proposed help/version and explicit-command CLI
-is documented in [CLI design](docs/CLI_DESIGN.md); those proposed commands are
-not executable features of this release.
+## Python library
 
 An entirely offline codec example:
 
@@ -144,7 +124,7 @@ Scoped, link-local IPv6 and all IPv4-mapped IPv6 endpoints are rejected.
 Numeric address families must match. No resolver, route, or interface discovery
 is performed by the UDP transport.
 
-## Outside the v0.1 claims
+## Limitations
 
 NetHound does not claim unrestricted scanning, arbitrary public-network
 compatibility, support for every operating system, or operation in every
@@ -158,7 +138,7 @@ Layer-2 capability described above.
 
 ## Validation evidence
 
-Recorded project results, not rerun by this release-preparation step:
+Historical v0.1.0 results only
 
 | Validation | Result |
 |---|---|
@@ -178,14 +158,11 @@ authorization was for that single exchange and does not authorize another run.
 
 ## License and release status
 
-**NetHound is licensed under the [MIT License](LICENSE).**
+**NetHound is licensed under the [MIT License](https://github.com/Anonymous-Issy/nethound-evidence/blob/main/LICENSE).**
 
 Copyright (c) 2026 Ismaeil Mohamed
 
-The owner confirmed ownership/contributor rights for the published v0.1.0
-source set. Third-party dependencies retain their own licenses, and future
-redistribution changes should be reviewed for their applicable obligations.
-Dependency licenses do not determine NetHound's license.
+Contributions are welcome. Please include a synthetic example and expected
+result in bug reports. Keep private network data out of public issues.
 
-See the [v0.1.0 release record](docs/RELEASE.md#license-decision) for artifact
-rules, validation notes, and the publication record.
+See the [release checklist](https://github.com/Anonymous-Issy/nethound-evidence/blob/main/docs/RELEASE.md) for packaging and validation.

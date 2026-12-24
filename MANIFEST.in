@@ -3,7 +3,7 @@ global-exclude *
 include pyproject.toml README.md LICENSE MANIFEST.in requirements-build.txt
 include docs/CLI_DESIGN.md docs/RELEASE.md
 include tools/check_release_artifacts.py
-include nethound_identity.py nethound_models.py nethound_observations.py
+include nethound_cli.py nethound_identity.py nethound_models.py nethound_observations.py
 recursive-include nethound_discovery *.py
 recursive-include nethound_dns_codec *.py
 recursive-include nethound_dns_transport *.py
